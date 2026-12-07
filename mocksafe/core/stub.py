@@ -17,12 +17,12 @@ PRIMITIVES = [str, int, bool, float, dict, list, tuple, set]
 
 
 class MethodStub(Generic[T_co], Delegate[T_co]):
-    def __init__(self: MethodStub, name: MethodName, result_type: type):
+    def __init__(self, name: MethodName, result_type: type):
         self._name = name
         self._stubs: list[tuple[CallMatcher, ResultsProvider[T_co]]] = []
         self._result_type = result_type
 
-    def __call__(self: MethodStub, *args, **kwargs) -> T_co | None:
+    def __call__(self, *args, **kwargs) -> T_co | None:
         call = (tuple(args), kwargs)
         for matcher, results in self._stubs:
             if matcher(call):
@@ -45,28 +45,28 @@ class MethodStub(Generic[T_co], Delegate[T_co]):
 
         return default_value
 
-    def __repr__(self: MethodStub) -> str:
+    def __repr__(self) -> str:
         reps = []
         for matcher, results in self._stubs:
             reps.append(f"{matcher} -> {results}")
         return "; ".join(reps)
 
     @property
-    def name(self: MethodStub) -> MethodName:
+    def name(self) -> MethodName:
         return self._name
 
     def add(
-        self: MethodStub,
+        self,
         matcher: CallMatcher,
         effects: list[T_co | BaseException],
     ) -> None:
         self._validate_effects(effects)
         self.add_effect(matcher, CannedEffects(effects))
 
-    def add_effect(self: MethodStub, matcher: CallMatcher, effect: ResultsProvider[T_co]) -> None:
+    def add_effect(self, matcher: CallMatcher, effect: ResultsProvider[T_co]) -> None:
         self._stubs.insert(0, (matcher, effect))
 
-    def _validate_effects(self: MethodStub, effects: list[T_co | BaseException]) -> None:
+    def _validate_effects(self, effects: list[T_co | BaseException]) -> None:
         # Runtime check in case static type checking allows an incompatible type
         # to slip through
         if self._result_type == Signature.empty:
@@ -84,10 +84,10 @@ class MethodStub(Generic[T_co], Delegate[T_co]):
 
 
 class CannedEffects(Generic[T_co]):
-    def __init__(self: CannedEffects, effects: list[T_co]):
+    def __init__(self, effects: list[T_co]):
         self._effects = effects
 
-    def __call__(self: CannedEffects, *args, **kwargs) -> T_co:
+    def __call__(self, *args, **kwargs) -> T_co:
         if len(self._effects) == 1:
             effect = self._effects[0]
         else:
@@ -97,5 +97,5 @@ class CannedEffects(Generic[T_co]):
             raise effect
         return effect
 
-    def __repr__(self: CannedEffects) -> str:
+    def __repr__(self) -> str:
         return str(self._effects[0])

@@ -5,7 +5,7 @@ from mocksafe.core.spy import MethodSpy
 
 
 class TestClass:
-    def foo(self: TestClass, bar: int, baz: str = "quux") -> int:
+    def foo(self, bar: int, baz: str = "quux") -> int:
         return bar + len(baz)
 
 

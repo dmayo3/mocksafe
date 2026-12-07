@@ -113,10 +113,10 @@ class WhenStubber(Generic[T]):
     See: :class:`mocksafe.MatchCallStubber`
     """
 
-    def __init__(self: WhenStubber, method_mock: MethodMock[T]):
+    def __init__(self, method_mock: MethodMock[T]):
         self._method_mock = method_mock
 
-    def any_call(self: WhenStubber) -> MatchCallStubber[T]:
+    def any_call(self) -> MatchCallStubber[T]:
         """
         Matches any calls made to the mocked method.
 
@@ -124,7 +124,7 @@ class WhenStubber(Generic[T]):
         """
         return MatchCallStubber(self._method_mock, matcher=ANY_CALL)
 
-    def called_with(self: WhenStubber, _: T) -> LastCallStubber[T]:
+    def called_with(self, _: T) -> LastCallStubber[T]:
         """
         Matches specific calls made to the mocked method.
 
@@ -132,7 +132,7 @@ class WhenStubber(Generic[T]):
         """
         return LastCallStubber(self._method_mock)
 
-    def call_matching(self: WhenStubber, call_lambda: Callable[..., bool]) -> MatchCallStubber[T]:
+    def call_matching(self, call_lambda: Callable[..., bool]) -> MatchCallStubber[T]:
         """
         Use a lambda to determine whether to match a call.
 
@@ -167,29 +167,29 @@ class MatchCallStubber(Generic[T]):
 
     """
 
-    def __init__(self: MatchCallStubber, method_mock: MethodMock[T], matcher: CallMatcher):
+    def __init__(self, method_mock: MethodMock[T], matcher: CallMatcher):
         self._method_mock = method_mock
         self._matcher = matcher
 
-    def then_return(self: MatchCallStubber, result: T, *consecutive_results: T) -> None:
+    def then_return(self, result: T, *consecutive_results: T) -> None:
         """
         Set one or more results to be returned by the method stub.
         """
         self.use_side_effects(result, *consecutive_results)
 
-    def then_raise(self: MatchCallStubber, error: BaseException) -> None:
+    def then_raise(self, error: BaseException) -> None:
         """
         Raise an exception.
         """
         self.use_side_effects(error)
 
-    def then(self: MatchCallStubber, result: ResultsProvider) -> None:
+    def then(self, result: ResultsProvider) -> None:
         """
         Use a custom lambda to produce stubbed results.
         """
         self._method_mock.custom_result(self._matcher, result)
 
-    def use_side_effects(self: MatchCallStubber, *side_effects: T | BaseException) -> None:
+    def use_side_effects(self, *side_effects: T | BaseException) -> None:
         """
         Specify an ordered sequence of results and/or exceptions to be returned/raised.
         """
@@ -241,19 +241,19 @@ class LastCallStubber(Generic[T]):
         ... )
     """
 
-    def __init__(self: LastCallStubber, method_mock: MethodMock[T]):
+    def __init__(self, method_mock: MethodMock[T]):
         self._method_mock = method_mock
 
-    def then_return(self: LastCallStubber, result: T, *consecutive_results: T) -> None:
+    def then_return(self, result: T, *consecutive_results: T) -> None:
         self.use_side_effects(result, *consecutive_results)
 
-    def then_raise(self: LastCallStubber, error: BaseException) -> None:
+    def then_raise(self, error: BaseException) -> None:
         self.use_side_effects(error)
 
-    def then(self: LastCallStubber, result: ResultsProvider) -> None:
+    def then(self, result: ResultsProvider) -> None:
         self._method_mock.custom_result_for_last_call(result)
 
-    def use_side_effects(self: LastCallStubber, *side_effects: T | BaseException) -> None:
+    def use_side_effects(self, *side_effects: T | BaseException) -> None:
         if not self._method_mock.calls:
             raise ValueError(
                 "Mocked methods do not match: "
@@ -298,7 +298,7 @@ class PropertyStubber:
 
     _mock_object: SafeMock
 
-    def __init__(self: PropertyStubber, mock_object: SafeMock):
+    def __init__(self, mock_object: SafeMock):
         """
         Typically you wouldn't instantiate or use this class
         directly, use :func:`mocksafe.stub` to obtain an instance of
@@ -306,7 +306,7 @@ class PropertyStubber:
         """
         super().__setattr__("_mock_object", mock_object)
 
-    def __setattr__(self: PropertyStubber, prop_name: str, value: MockProperty):
+    def __setattr__(self, prop_name: str, value: MockProperty):
         """
         Magic method for setting :class:`mocksafe.MockProperty` objects
         as class attributes on the mocked object.

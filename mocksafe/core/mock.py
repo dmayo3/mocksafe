@@ -127,7 +127,7 @@ class SafeMock(Generic[T]):
     _name: str
 
     def __init__(
-        self: SafeMock,
+        self,
         spec: type[T],
         name: str | None = None,
         module: M | None = None,
@@ -153,23 +153,23 @@ class SafeMock(Generic[T]):
         self.__dict__["_name"] = f"{self._original.__name__}#{identity}"
 
     @property
-    def mocked_methods(self: SafeMock) -> dict[MethodName, MethodMock]:
+    def mocked_methods(self) -> dict[MethodName, MethodMock]:
         return self._mocks.copy()
 
-    def reset(self: SafeMock) -> None:
+    def reset(self) -> None:
         for mocked_method in self._mocks.values():
             mocked_method.reset()
 
     # This is a bit of a hack to fool isinstance checks.
     # Is there a better way?
     @property  # type: ignore
-    def __class__(self: SafeMock):  # type: ignore
+    def __class__(self):  # type: ignore
         return self._original_class
 
-    def __str__(self: SafeMock) -> str:
+    def __str__(self) -> str:
         return f"SafeMock[{self._name}]"
 
-    def __repr__(self: SafeMock) -> str:
+    def __repr__(self) -> str:
         constructor_args: list[str] = [repr(self._spec)]
         if self._custom_name:
             constructor_args.append(repr(self._custom_name))
@@ -186,10 +186,10 @@ class SafeMock(Generic[T]):
 
         return mocked_callable_method(*args, **kwds)
 
-    def __getattr__(self: SafeMock, attr_name: str) -> MethodMock | Any:
+    def __getattr__(self, attr_name: str) -> MethodMock | Any:
         return self.get_mocked_attr(attr_name)
 
-    def get_mocked_attr(self: SafeMock, attr_name: str) -> MethodMock | Any:
+    def get_mocked_attr(self, attr_name: str) -> MethodMock | Any:
         original_attr = self.get_original_attr(attr_name)
 
         if isinstance(original_attr, property):
@@ -250,7 +250,7 @@ class SafeMock(Generic[T]):
 
         return self._mocks[attr_name]
 
-    def __setattr__(self: SafeMock, attr_name: str, value: Any) -> None:
+    def __setattr__(self, attr_name: str, value: Any) -> None:
         try:
             spec_annotations = get_type_hints(self._spec)
         except (KeyError, AttributeError):
@@ -280,7 +280,7 @@ class SafeMock(Generic[T]):
                 " not seem to exist on the original mocked class"
             )
 
-    def get_original_attr(self: SafeMock, attr_name: str) -> Any:
+    def get_original_attr(self, attr_name: str) -> Any:
         try:
             spec_annotations = get_type_hints(self._spec)
         except (KeyError, AttributeError):
@@ -315,7 +315,7 @@ class SafeMock(Generic[T]):
 
 class MethodMock(CallRecorder, Generic[T]):
     def __init__(
-        self: MethodMock,
+        self,
         spec: type[T],
         parent_name: str,
         name: MethodName,
@@ -335,11 +335,11 @@ class MethodMock(CallRecorder, Generic[T]):
         self._is_async = is_async
         self.reset()
 
-    def reset(self: MethodMock) -> None:
+    def reset(self) -> None:
         self._stub = MethodStub(self._name, self._signature.return_annotation)
         self._spy = MethodSpy(self._name, self._stub, self._signature)
 
-    def __call__(self: MethodMock, *args, **kwargs) -> Any:
+    def __call__(self, *args, **kwargs) -> Any:
         # For class methods, inject the class as the first 'cls' argument
         if self._is_class_method:
             args = (self._spec, *args)
@@ -347,45 +347,45 @@ class MethodMock(CallRecorder, Generic[T]):
             return self._async_call(*args, **kwargs)
         return self._spy(*args, **kwargs)
 
-    async def _async_call(self: MethodMock, *args, **kwargs) -> Any:
+    async def _async_call(self, *args, **kwargs) -> Any:
         return self._spy(*args, **kwargs)
 
-    def __repr__(self: MethodMock) -> str:
+    def __repr__(self) -> str:
         return f"MethodMock[{self._stub}]"
 
     @property
-    def is_async(self: MethodMock) -> bool:
+    def is_async(self) -> bool:
         return self._is_async
 
     @property
-    def full_name(self: MethodMock) -> str:
+    def full_name(self) -> str:
         return f"{self._parent_name}.{self.name}"
 
     @property
-    def name(self: MethodMock) -> MethodName:
+    def name(self) -> MethodName:
         return self._stub.name
 
     def add_stub(
-        self: MethodMock,
+        self,
         matcher: CallMatcher,
         effects: list[V | BaseException],
     ) -> None:
         self._stub.add(matcher, effects)
 
-    def stub_last_call(self: MethodMock, effects: list[V | BaseException]) -> None:
+    def stub_last_call(self, effects: list[V | BaseException]) -> None:
         matcher = call_equal_to(self._spy.pop_call())
         self._stub.add(matcher, effects)
 
-    def custom_result_for_last_call(self: MethodMock, custom: ResultsProvider) -> None:
+    def custom_result_for_last_call(self, custom: ResultsProvider) -> None:
         matcher = call_equal_to(self._spy.pop_call())
         self.custom_result(matcher, custom)
 
-    def custom_result(self: MethodMock, matcher: CallMatcher, custom: ResultsProvider) -> None:
+    def custom_result(self, matcher: CallMatcher, custom: ResultsProvider) -> None:
         self._stub.add_effect(matcher, custom)
 
     @property
-    def calls(self: MethodMock) -> list[Call]:
+    def calls(self) -> list[Call]:
         return self._spy._calls
 
-    def nth_call(self: MethodMock, n: int) -> Call:
+    def nth_call(self, n: int) -> Call:
         return self._spy.nth_call(n)

@@ -104,33 +104,33 @@ class MockCalls:
         >>> assert that(mock_random.randint).nth_call(0) == ((), {"a":1, "b":10})
     """
 
-    def __init__(self: MockCalls, call_recorder: CallRecorder):
+    def __init__(self, call_recorder: CallRecorder):
         self._call_recorder = call_recorder
 
-    def __repr__(self: MockCalls) -> str:
+    def __repr__(self) -> str:
         return f"MockCalls[{self._call_recorder.name};num_calls={self.num_calls}]"
 
     @property
-    def was_called(self: MockCalls) -> bool:
+    def was_called(self) -> bool:
         """Return whether the mocked method was called at least once."""
         return self.num_calls > 0
 
     @property
-    def was_not_called(self: MockCalls) -> bool:
+    def was_not_called(self) -> bool:
         """Return whether the mocked method was not called."""
         return not self.was_called
 
     @property
-    def num_calls(self: MockCalls) -> int:
+    def num_calls(self) -> int:
         """Returns the number of calls made to the mocked method."""
         return len(self._call_recorder.calls)
 
     @property
-    def last_call(self: MockCalls) -> Args | Call:
+    def last_call(self) -> Args | Call:
         """Returns details of the last call made to the mocked method."""
         return self.nth_call(-1)
 
-    def nth_call(self: MockCalls, n: int) -> Args | Call:
+    def nth_call(self, n: int) -> Args | Call:
         """Returns details of the Nth call made to the mocked method."""
         call = self._call_recorder.nth_call(n)
 
@@ -141,7 +141,7 @@ class MockCalls:
         return args
 
     @property
-    def all_calls(self: MockCalls) -> list[NamedCall]:
+    def all_calls(self) -> list[NamedCall]:
         """
         Returns a list of all calls made to the spied/mocked method.
 

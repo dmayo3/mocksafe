@@ -14,7 +14,7 @@ from mocksafe.core.custom_types import MethodName
 
 class CallTypeValidator:
     def __init__(
-        self: CallTypeValidator,
+        self,
         method_name: MethodName,
         params: Mapping[str, Parameter],
         args: Sequence,
@@ -25,7 +25,7 @@ class CallTypeValidator:
         self._args = args
         self._kwargs = kwargs
 
-    def validate(self: CallTypeValidator) -> None:
+    def validate(self) -> None:
         """Validate that arguments match the signature and have correct types."""
         try:
             # Get signature excluding self/cls parameters
@@ -54,7 +54,7 @@ class CallTypeValidator:
             error_msg = error_msg.replace("takes", f"{self._method_name}() takes")
             raise TypeError(error_msg) from None
 
-    def _validate_type(self: CallTypeValidator, param: Parameter, value: Any) -> None:
+    def _validate_type(self, param: Parameter, value: Any) -> None:
         """Validate a single parameter's type."""
         # Handle *args and **kwargs by validating each item
         if param.kind == Parameter.VAR_POSITIONAL:
@@ -68,7 +68,7 @@ class CallTypeValidator:
         else:
             self._validate_single_type(param, value)
 
-    def _validate_single_type(self: CallTypeValidator, param: Parameter, arg: Any) -> None:
+    def _validate_single_type(self, param: Parameter, arg: Any) -> None:
         """Validate that a single argument matches the parameter's type annotation."""
         if param.annotation != Parameter.empty and not type_match(arg, param.annotation):
             raise TypeError(
