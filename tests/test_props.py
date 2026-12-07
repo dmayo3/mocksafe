@@ -7,11 +7,11 @@ class Philosopher:
     inner_meaning: str = "42"
 
     @property
-    def meaning_of_life(self: Philosopher) -> str:
+    def meaning_of_life(self) -> str:
         return self.inner_meaning
 
     @meaning_of_life.setter
-    def meaning_of_life(self: Philosopher, new_meaning: str) -> None:
+    def meaning_of_life(self, new_meaning: str) -> None:
         self.inner_meaning = new_meaning
 
 

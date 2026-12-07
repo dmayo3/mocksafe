@@ -8,9 +8,9 @@ from mocksafe.core.mock import SafeMock, MethodMock, mock_reset
 class TestClass:
     some_attribute: int = 123
 
-    def foo(self: TestClass): ...
+    def foo(self): ...
 
-    async def async_foo(self: TestClass): ...
+    async def async_foo(self): ...
 
     @classmethod
     def class_method(cls: type[TestClass]) -> str:
@@ -21,7 +21,7 @@ class TestClass:
         return "static"
 
     @property
-    def bar(self: TestClass) -> int:
+    def bar(self) -> int:
         return -1
 
 

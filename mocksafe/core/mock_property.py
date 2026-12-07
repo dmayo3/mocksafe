@@ -27,7 +27,7 @@ class MockProperty(property, CallRecorder, Generic[T]):
      - :class:`mocksafe.PropertyStubber`
     """
 
-    def __init__(self: MockProperty, return_value: T):
+    def __init__(self, return_value: T):
         """
         Set the initial property value to stub, of generic type T.
 
@@ -47,18 +47,18 @@ class MockProperty(property, CallRecorder, Generic[T]):
         # TODO: add fdel support
         super().__init__(fget, fset, None, None)
 
-    def __str__(self: MockProperty) -> str:
+    def __str__(self) -> str:
         if (val := self.return_value) == "":
             val = "''"
 
         return f"MockProperty[{val}:{self.value_type}]"
 
     @property
-    def value_type(self: MockProperty) -> type[T]:
+    def value_type(self) -> type[T]:
         return type(self._return_value)
 
     @property
-    def return_value(self: MockProperty) -> T:
+    def return_value(self) -> T:
         """
         Property used to stub the result to return when this mocked
         property value is retrieved.
@@ -74,7 +74,7 @@ class MockProperty(property, CallRecorder, Generic[T]):
         return self._return_value
 
     @return_value.setter
-    def return_value(self: MockProperty, value: T) -> None:
+    def return_value(self, value: T) -> None:
         if not isinstance(value, self.value_type):
             raise TypeError(
                 f"Return value '{value}' is incompatible with the MockProperty type"
@@ -83,14 +83,14 @@ class MockProperty(property, CallRecorder, Generic[T]):
         self._return_value = value
 
     @property
-    def name(self: MockProperty) -> MethodName:
+    def name(self) -> MethodName:
         return str(self)
 
     @property
-    def calls(self: MockProperty) -> list[Call]:
+    def calls(self) -> list[Call]:
         return self._calls
 
-    def nth_call(self: MockProperty, n: int) -> Call:
+    def nth_call(self, n: int) -> Call:
         if not self.calls:
             raise ValueError(f"The mocked property {self.name} was not called.")
 

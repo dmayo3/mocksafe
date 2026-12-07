@@ -29,7 +29,7 @@ class CallRecorder(Protocol):
 
 class MethodSpy(CallRecorder, Generic[T_co]):
     def __init__(
-        self: MethodSpy,
+        self,
         name: MethodName,
         delegate: Delegate,
         signature: Signature,
@@ -39,7 +39,7 @@ class MethodSpy(CallRecorder, Generic[T_co]):
         self._calls: list[Call] = []
         self._signature = signature
 
-    def __call__(self: MethodSpy, *args, **kwargs) -> T_co | None:
+    def __call__(self, *args, **kwargs) -> T_co | None:
         validator = CallTypeValidator(
             self._name,
             self._signature.parameters,
@@ -52,22 +52,22 @@ class MethodSpy(CallRecorder, Generic[T_co]):
 
         return self._delegate(*args, **kwargs)
 
-    def __repr__(self: MethodSpy) -> str:
+    def __repr__(self) -> str:
         return f"MethodSpy[{self._name}:{len(self.calls)} call(s)]"
 
     @property
-    def name(self: MethodSpy) -> MethodName:
+    def name(self) -> MethodName:
         return self._name
 
     @property
-    def calls(self: MethodSpy) -> list[Call]:
+    def calls(self) -> list[Call]:
         return self._calls
 
-    def pop_call(self: MethodSpy) -> Call:
+    def pop_call(self) -> Call:
         return self._calls.pop()
 
     # pylint: disable=raise-missing-from
-    def nth_call(self: MethodSpy, n: int) -> Call:
+    def nth_call(self, n: int) -> Call:
         try:
             return self._calls[n]
         except IndexError:

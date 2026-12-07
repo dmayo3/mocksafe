@@ -8,21 +8,21 @@ class CallLambda(Protocol):
 
 
 class AnyCallMatcher(CallMatcher):
-    def __call__(self: AnyCallMatcher, _: Call) -> bool:
+    def __call__(self, _: Call) -> bool:
         return True
 
-    def __repr__(self: AnyCallMatcher) -> str:
+    def __repr__(self) -> str:
         return "*"
 
 
 class ExactCallMatcher(CallMatcher):
-    def __init__(self: ExactCallMatcher, exact: Call):
+    def __init__(self, exact: Call):
         self._exact = exact
 
-    def __call__(self: ExactCallMatcher, actual: Call) -> bool:
+    def __call__(self, actual: Call) -> bool:
         return actual == self._exact
 
-    def __repr__(self: ExactCallMatcher) -> str:
+    def __repr__(self) -> str:
         args, kwargs = self._exact
         fmt_args = ", ".join(args)
         fmt_kwargs = ", ".join(f"{k}={v}" for k, v in kwargs.items())
@@ -31,12 +31,12 @@ class ExactCallMatcher(CallMatcher):
 
 
 class CustomCallMatcher(CallMatcher):
-    def __init__(self: CustomCallMatcher, call_lambda: CallLambda):
+    def __init__(self, call_lambda: CallLambda):
         self._call_lambda = call_lambda
 
-    def __call__(self: CustomCallMatcher, actual: Call) -> bool:
+    def __call__(self, actual: Call) -> bool:
         args, kwargs = actual
         return self._call_lambda(*args, **kwargs)
 
-    def __repr__(self: CustomCallMatcher) -> str:
+    def __repr__(self) -> str:
         return str(self._call_lambda)
